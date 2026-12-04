@@ -96,6 +96,8 @@ h2 i{color:var(--red)}
 .marquee:hover .track,.marquee:focus-within .track{animation-play-state:paused}
 .track .v{flex:0 0 clamp(280px,32vw,460px)}
 .track .th{border-radius:2px}
+.mgrid{display:none}
+@keyframes mgIn{to{opacity:1;transform:none}}
 @keyframes loop{to{transform:translateX(calc(-50% - 10px))}}
 
 /* video card */
@@ -282,6 +284,21 @@ p,li{text-align:justify;text-justify:inter-word;text-wrap:pretty;hyphens:auto;-w
  .pst{grid-column:2;width:160px}
 }
 @media(max-width:640px){
+ .marquee{display:none}
+ .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 max(5vw,20px)}
+ .mgrid .v{opacity:0;transform:translateY(14px);animation:mgIn .8s var(--ease) var(--d) forwards}
+ .mgrid .big{grid-column:span 2}
+ .mgrid .th::after{inset:6px}
+ .mgrid .cv{padding:10px 12px;gap:2px}
+ .mgrid .cv small{font-size:8.5px;letter-spacing:.2em}
+ .mgrid .cv span{font-size:12px}
+ .mgrid .play{width:30px;height:30px;top:10px;right:10px}
+ .mgrid .play::after{border-left-width:7px;border-top-width:4.5px;border-bottom-width:4.5px;margin-left:2px}
+ .mgrid .big .th::after{inset:10px}
+ .mgrid .big .cv{padding:16px 18px}
+ .mgrid .big .cv small{font-size:10px}
+ .mgrid .big .cv span{font-size:15px}
+ .mgrid .big .play{width:44px;height:44px;top:16px;right:16px}
  p,li{text-align:left}
  .pst{width:min(170px,48%)!important}
  .ev{grid-template-columns:1fr;gap:14px}
@@ -300,7 +317,7 @@ p,li{text-align:justify;text-justify:inter-word;text-wrap:pretty;hyphens:auto;-w
  .gset .g3{grid-template-columns:1fr 1fr}.gset .g3 button:first-child{grid-column:span 2}
  .tools{width:100%;justify-content:space-between}
 }
-@media(prefers-reduced-motion:reduce){.track{animation:none}.marquee{overflow-x:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}.rv{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mgrid .v{opacity:1;transform:none}.track{animation:none}.marquee{overflow-x:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body class="locked" data-view="home">
@@ -343,6 +360,7 @@ p,li{text-align:justify;text-justify:inter-word;text-wrap:pretty;hyphens:auto;-w
    <div><p class="eyebrow">Performances</p><h2>On <i>video</i></h2></div>
   </div>
   <div class="marquee rv" id="marquee"><div class="track" id="track"></div></div>
+  <div class="mgrid" id="mgrid"></div>
  </section>
 </div>
 
@@ -516,7 +534,10 @@ const card=(v,cls="",i=0)=>`<a class="v ${cls}" href="https://www.youtube.com/wa
 
 /* home carousel: thumbnails only, auto-scrolling loop */
 const track=document.getElementById("track");
-const HOME=["_AYrRZLtCcI","Qv8GMbnLCM4","0XoJRwCBnMs","uimQfEj2KZA","XYFs5oyPJfw","NETBzEWC1QI","QUNdZGzlbyk","fSvzdMfp64k","kT6fwBu5FWI","k31Sde5cAkg"].map((id,i)=>thumb(by(id),i)).join("");
+const HOME_IDS=["_AYrRZLtCcI","Qv8GMbnLCM4","0XoJRwCBnMs","uimQfEj2KZA","XYFs5oyPJfw","NETBzEWC1QI","QUNdZGzlbyk","fSvzdMfp64k","kT6fwBu5FWI","k31Sde5cAkg"];
+const HOME=HOME_IDS.map((id,i)=>thumb(by(id),i)).join("");
+/* phones: one large featured video + a two-column grid instead of the carousel */
+document.getElementById("mgrid").innerHTML=HOME_IDS.slice(0,9).map((id,i)=>thumb(by(id),i).replace('class="v t"',`class="v t mg${i?"":" big"}" style="--d:${i*70}ms"`)).join("");
 track.innerHTML=HOME+HOME.replace(/<a /g,'<a tabindex="-1" aria-hidden="true" ');
 const setSpeed=()=>{const n=track.children.length/2,cw=Math.min(460,Math.max(280,innerWidth*.32)),half=n*(cw+20),pps=innerWidth<640?120:95;track.style.setProperty("--dur",Math.max(12,half/pps).toFixed(1)+"s")};
 setSpeed();addEventListener("resize",setSpeed);
