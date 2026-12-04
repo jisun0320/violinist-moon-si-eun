@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moon Sieun · Violinist</title>
+<script>try{if(sessionStorage.getItem("ms-intro")==="1")document.documentElement.classList.add("seen")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -31,6 +32,8 @@ a{color:inherit}img{display:block;max-width:100%}button{font:inherit;color:inher
 
 /* loader */
 #loader{position:fixed;inset:0;z-index:100;background:#0e0b0b;display:grid;place-items:center;color:#f3ece4;transition:clip-path 1.1s var(--ease)}
+html.seen #loader{display:none}
+html.seen body.locked{overflow:auto}
 #loader.out{clip-path:inset(0 0 100% 0)}
 .ld{text-align:center}
 .ld-name{font:300 clamp(46px,7vw,92px)/1 var(--serif);letter-spacing:.06em;margin:0;white-space:nowrap}
@@ -89,7 +92,7 @@ h2 i{color:var(--red)}
 .arrows button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:none;font-size:16px;transition:.3s}
 .arrows button:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.track{display:flex;gap:20px;width:max-content;animation:loop 70s linear infinite}
+.track{display:flex;gap:20px;width:max-content;animation:loop var(--dur,40s) linear infinite}
 .marquee:hover .track,.marquee:focus-within .track{animation-play-state:paused}
 .track .v{flex:0 0 clamp(280px,32vw,460px)}
 .track .th{border-radius:2px}
@@ -515,6 +518,8 @@ const card=(v,cls="",i=0)=>`<a class="v ${cls}" href="https://www.youtube.com/wa
 const track=document.getElementById("track");
 const HOME=["_AYrRZLtCcI","Qv8GMbnLCM4","0XoJRwCBnMs","uimQfEj2KZA","XYFs5oyPJfw","NETBzEWC1QI","QUNdZGzlbyk","fSvzdMfp64k","kT6fwBu5FWI","k31Sde5cAkg"].map((id,i)=>thumb(by(id),i)).join("");
 track.innerHTML=HOME+HOME.replace(/<a /g,'<a tabindex="-1" aria-hidden="true" ');
+const setSpeed=()=>{const n=track.children.length/2,cw=Math.min(460,Math.max(280,innerWidth*.32)),half=n*(cw+20),pps=innerWidth<640?120:95;track.style.setProperty("--dur",Math.max(12,half/pps).toFixed(1)+"s")};
+setSpeed();addEventListener("resize",setSpeed);
 
 /* performances */
 const F=["_AYrRZLtCcI","Qv8GMbnLCM4","0XoJRwCBnMs"];
@@ -602,7 +607,9 @@ const route=()=>{
  window.scrollTo(0,0);
  watch(document.getElementById("v-"+name));onScroll();
 };
-addEventListener("hashchange",route);
+addEventListener("hashchange",route);addEventListener("popstate",route);
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const n=a.getAttribute("href").slice(1);if(!views.includes(n))return;
+ e.preventDefault();if(location.hash!=="#"+n){try{history.pushState(null,"","#"+n)}catch(_){location.hash=n;return}}route()});
 document.getElementById("cue").addEventListener("click",e=>{e.preventDefault();document.getElementById("reel-sec").scrollIntoView({behavior:"smooth"})});
 bg.onclick=()=>{const o=links.classList.toggle("open");bg.setAttribute("aria-expanded",o)};
 const onScroll=()=>nav.classList.toggle("solid",scrollY>innerHeight*.75||document.body.dataset.view!=="home");
@@ -642,7 +649,9 @@ const finish=()=>{ld.classList.add("out");document.body.classList.remove("locked
 const hero=document.querySelector(".hero img");
 const minTime=new Promise(r=>setTimeout(r,still?200:2500));
 const imgReady=new Promise(r=>{if(hero.complete)r();else{hero.onload=r;hero.onerror=r;setTimeout(r,5000)}});
-Promise.all([minTime,imgReady]).then(finish);
+let seen=document.documentElement.classList.contains("seen");
+if(seen){ld.remove();document.body.classList.remove("locked");document.body.classList.add("ready")}
+else{try{sessionStorage.setItem("ms-intro","1")}catch(e){}Promise.all([minTime,imgReady]).then(finish)}
 }
 </script>
 </body>
